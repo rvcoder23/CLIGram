@@ -40,6 +40,84 @@ npx ts-node-esm index.ts
 - `node index.ts --help` or the equivalent runner shows available CLI options.
 - The project exposes a CLI entry (`bin`) named `cligram` in `package.json`.
 
+## CLI Usage
+
+Run the CLI entrypoint and pick a mode. Examples (pick the runner you have installed):
+
+Using Bun:
+
+```bash
+bun index.ts wakeup
+```
+
+Using `tsx` (recommended for TypeScript without compiling):
+
+```bash
+npx tsx index.ts wakeup
+```
+
+Using the packaged `bin` after installing/linking the package locally:
+
+```bash
+# after `npm install -g` or `npm link` in this repo
+cligram wakeup
+```
+
+What to expect after running `wakeup` / entering the CLI:
+
+- **Main command:** `wakeup` — shows the banner and prompts you to choose a runtime (CLI vs Telegram).
+- **CLI sub-mode menu:** after selecting CLI you'll see interactive choices:
+	- `Agent Mode` — runs agent workflows and tools (approval flows, action tracking, safe file ops).
+	- `Plan Mode` — open the planner and planning helpers (see `modes/plan/`).
+	- `Ask Mode` — interactive Q&A helpers that use the `ai/` configuration.
+	- `← Back to main menu` — return to the top-level selector.
+
+Notes:
+- The interactive menu is implemented in `modes/cli.ts` and uses `@clack/prompts` for selection.
+- If you prefer a non-interactive flow, inspect `index.ts` and add commands via `commander` as needed.
+
+## OpenRouter (AI) Setup
+
+This project uses OpenRouter via the `@openrouter/ai-sdk-provider` package to provide AI models for agent workflows. The provider is configured in `ai/ai.config.ts` and the app reads credentials and the model id from environment variables.
+
+Required environment variables:
+
+- `OPENROUTER_API_KEY` — your OpenRouter API key.
+- `OPENROUTER_DEFAULT_MODEL` — the model id you want to use (the value is passed to the provider at runtime).
+
+Example `.env` file:
+
+```env
+OPENROUTER_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+OPENROUTER_DEFAULT_MODEL=gpt-4o-mini
+```
+
+Set env vars on Windows (PowerShell):
+
+```powershell
+$env:OPENROUTER_API_KEY = "sk-xxxxxxxx"
+$env:OPENROUTER_DEFAULT_MODEL = "gpt-4o-mini"
+```
+
+Or on macOS / Linux:
+
+```bash
+export OPENROUTER_API_KEY="sk-xxxxxxxx"
+export OPENROUTER_DEFAULT_MODEL="gpt-4o-mini"
+```
+
+Where the code uses these values:
+
+- `ai/ai.config.ts` — creates the provider with `createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY })` and returns the provider bound to `process.env.OPENROUTER_DEFAULT_MODEL`.
+
+Notes and tips:
+
+- Obtain an API key by signing up at OpenRouter and creating an API key in your account dashboard.
+- Choose an appropriate model id for your use case; the runtime value is passed straight to the provider so you can swap models without code changes.
+- The package `@openrouter/ai-sdk-provider` is already included in `package.json` dependencies.
+
+
+
 ## Project Structure
 
 - `index.ts` — CLI entrypoint and bootstrap for modes.
